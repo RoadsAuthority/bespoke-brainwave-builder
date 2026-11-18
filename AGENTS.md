@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep citizen report reads in a public server function with a publishable client; this allows SSR without exposing privileged credentials.
+- Store report evidence in private Cloud Storage with owner-folder uploads and published-report read policies; temporary links respect workspace restrictions.
+- Submit citizen reports through the browser Cloud client as the signed-in user; RLS enforces ownership and database constraints validate submissions.

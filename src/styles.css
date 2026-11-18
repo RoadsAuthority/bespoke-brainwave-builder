@@ -165,3 +165,5 @@
 
 @layer base { body { font-family: var(--font-sans); } }
 .flag-stripe { background: linear-gradient(90deg, var(--primary) 0 33%, var(--destructive) 33% 40%, var(--ok) 40% 73%, var(--accent) 73%); }
+.google-sign-in { background: #FFFFFF; border-color: #747775; color: #1F1F1F; }
+.dark .google-sign-in { background: #131314; border-color: #8E918F; color: #E3E3E3; }
