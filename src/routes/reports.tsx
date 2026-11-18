@@ -5,7 +5,7 @@ import { PageHead, Badge } from "@/components/ui-bits";
 export const Route = createFileRoute("/reports")({ head: () => ({ meta: [{ title: "Citizen reports · OpenGov Namibia" }, { name: "description", content: "Residents report what they see at public project sites, published to an open feed." }, { property: "og:title", content: "Citizen reports · OpenGov Namibia" }, { property: "og:description", content: "Residents report what they see at public project sites, published to an open feed." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: Reports });
 function Reports() {
   const [reports, setReports] = useState<Report[]>(seedReports);
-  const [f, setF] = useState({ tender_id: tenders[0].tender_id, observation_status: OBS[0], comment: "", gps: "" });
+  const [f, setF] = useState({ tender_id: tenders[0]!.tender_id, observation_status: OBS[0]!, comment: "", gps: "" });
   const locate = () => navigator.geolocation?.getCurrentPosition((p) => setF((x) => ({ ...x, gps: `${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)}` })));
   const submit = (e: React.FormEvent) => { e.preventDefault(); if (!f.comment.trim()) return; setReports([{ ...f, report_id: crypto.randomUUID(), timestamp: new Date().toISOString() }, ...reports]); setF({ ...f, comment: "" }); };
   const input = "w-full rounded-md border border-input bg-card px-3 py-2 text-sm";
