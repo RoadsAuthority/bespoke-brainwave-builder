@@ -78,3 +78,16 @@ document summaries use the Gemini API's free tier directly (`src/server/ai.serve
 - **Daily run**: `.github/workflows/import-tenders.yml` POSTs to `/api/cron/import-tenders` with
   `CRON_SECRET`. Set `CRON_SECRET` in Lovable Secrets, and `SITE_URL` + `CRON_SECRET` as GitHub
   repository secrets.
+- **Tracking awarded contracts**: staff turn a CPBN award notice into a project (Admin → New project →
+  "Start from a CPBN award notice"); `projects.source_url` links it (one project per notice). The winner and
+  amount come from the notice's PDF, entered by staff. `starts_on`/`due_on` drive the "late" and
+  "behind schedule" red flags (`schedule()` in `src/lib/data.ts`).
+- **AI award reading** (`src/server/award-reader.server.ts`): on a staff click, fetches one notice's page,
+  download pop-up and award PDF from CPBN (3 requests, once per notice; the result is kept in
+  `external_tenders.award_extract`, staff-only). The PDFs are scans, so Gemini reads the PDF itself. The AI
+  only copies rows; the app sums each winner's share and checks rows vs printed total, figures vs words,
+  and the reference. Names can still be misread: staff confirm in the form before anything is public.
+- **Background award reading**: each import queues awards it hasn't seen before (`award_pending`; never the
+  first import's backlog) and then reads at most 5 per run, after replying. Notices whose PDF isn't up yet
+  are retried on the next imports, 3 attempts in all. Award reading uses `GEMINI_AWARDS_API_KEY` first
+  (optional, ideally from a different Google Cloud project so it has its own free quota), then `GEMINI_API_KEY`.

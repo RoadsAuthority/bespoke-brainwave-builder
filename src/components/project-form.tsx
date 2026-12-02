@@ -20,18 +20,26 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 type Form = Omit<ProjectInput, "budgeted_nad" | "awarded_nad" | "paid_to_date_nad" | "physical_progress_pct" | "local_jobs_promised" | "workers_counted" | "local_counted" | "youth_counted"> &
   Record<"budgeted_nad" | "awarded_nad" | "paid_to_date_nad" | "physical_progress_pct" | "local_jobs_promised" | "workers_counted" | "local_counted" | "youth_counted", string>;
 
-export function ProjectForm({ project }: { project?: Tender }) {
+/** Starting values for a new project, e.g. from a CPBN award notice. */
+export type ProjectPrefill = { tender_id: string; title: string; method: string; procuring_entity: string; region?: string | undefined; source_url: string;
+  /** The winner as named on the award notice: matched to a known company, or offered as a new one */
+  contractor_name?: string | undefined; awarded_nad?: number | undefined };
+
+export function ProjectForm({ project, prefill }: { project?: Tender; prefill?: ProjectPrefill }) {
   const L = useLedger();
   const me = useMe();
   const router = useRouter();
   const jobs = project ? jobsFor(L, project.tender_id) : undefined;
   const myVotes = me?.role === "ministry_admin" ? L.votes.filter((v) => v.vote_id === me.vote_id) : L.votes;
+  const start = project ?? prefill;
+  const known = prefill?.contractor_name ? L.contractors.find((c) => c.company_name.trim().toLowerCase() === prefill.contractor_name!.trim().toLowerCase()) : undefined;
   const [f, setF] = useState<Form>(() => ({
     original_tender_id: project?.tender_id ?? null,
-    tender_id: project?.tender_id ?? "", vote_id: project?.vote_id ?? myVotes[0]?.vote_id ?? "", title: project?.title ?? "",
-    region: (project?.region as Form["region"]) ?? "Khomas", procuring_entity: project?.procuring_entity ?? "", method: project?.method ?? "Open National Bidding",
-    contractor_id: project?.contractor_id ?? "", new_contractor: "",
-    budgeted_nad: String(project?.budgeted_nad ?? ""), awarded_nad: String(project?.awarded_nad ?? ""), paid_to_date_nad: String(project?.paid_to_date_nad ?? 0),
+    tender_id: start?.tender_id ?? "", vote_id: project?.vote_id ?? myVotes[0]?.vote_id ?? "", title: start?.title ?? "",
+    region: (start?.region as Form["region"] | undefined) ?? "Khomas", procuring_entity: start?.procuring_entity ?? "", method: start?.method || "Open National Bidding",
+    starts_on: project?.starts_on ?? "", due_on: project?.due_on ?? "", source_url: start?.source_url ?? "",
+    contractor_id: project?.contractor_id ?? known?.contractor_id ?? (prefill?.contractor_name ? NEW : ""), new_contractor: known ? "" : prefill?.contractor_name ?? "",
+    budgeted_nad: String(project?.budgeted_nad ?? ""), awarded_nad: String(project?.awarded_nad ?? prefill?.awarded_nad ?? ""), paid_to_date_nad: String(project?.paid_to_date_nad ?? 0),
     physical_progress_pct: String(project?.physical_progress_pct ?? 0), status: project?.status ?? "Active",
     local_jobs_promised: String(jobs?.local_jobs_promised ?? 0), workers_counted: String(jobs?.workers_counted ?? 0),
     local_counted: String(jobs?.local_counted ?? 0), youth_counted: String(jobs?.youth_counted ?? 0), counted_on: jobs?.counted_on ?? "",
@@ -76,8 +84,17 @@ export function ProjectForm({ project }: { project?: Tender }) {
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Contractor"><select className={input} value={f.contractor_id} onChange={(e) => set("contractor_id", e.target.value)}>
               <option value="">Not yet appointed</option>{L.contractors.map((c) => <option key={c.contractor_id} value={c.contractor_id}>{c.company_name}</option>)}<option value={NEW}>+ New company…</option></select></Field>
-            {f.contractor_id === NEW && <Field label="New company name"><input className={input} required maxLength={200} value={f.new_contractor} onChange={(e) => set("new_contractor", e.target.value)} /></Field>}
+            {f.contractor_id === NEW && <Field label="New company name" hint="Exactly as on the Notice of Award"><input className={input} required maxLength={200} value={f.new_contractor} onChange={(e) => set("new_contractor", e.target.value)} /></Field>}
           </div>
+        </Section>
+
+        <Section title="Contract period">
+          <p className="text-xs text-muted-foreground">From the signed contract or award letter. With these dates the public can see whether the contractor is on time, and late work is flagged automatically.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Work starts (site handover)"><input className={input} type="date" value={f.starts_on} onChange={(e) => set("starts_on", e.target.value)} /></Field>
+            <Field label="Promised completion date"><input className={input} type="date" min={f.starts_on || undefined} value={f.due_on} onChange={(e) => set("due_on", e.target.value)} /></Field>
+          </div>
+          <Field label="Official award notice link" hint="The CPBN (or ministry) page where the award was published"><input className={input} type="url" maxLength={500} value={f.source_url} onChange={(e) => set("source_url", e.target.value)} placeholder="https://www.cpbn.com.na/index/bid/…" /></Field>
         </Section>
 
         <Section title="Money and progress">

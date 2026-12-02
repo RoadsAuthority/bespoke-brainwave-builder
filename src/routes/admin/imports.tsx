@@ -27,7 +27,7 @@ function AdminImports() {
     setBusy("import"); setError(""); setNotice("");
     try {
       const r = await importTendersNow();
-      setNotice(`Imported from CPBN: ${r.found} notices read, ${r.added} new, ${r.updated} refreshed.`);
+      setNotice(`Imported from CPBN: ${r.found} notices read, ${r.added} new, ${r.updated} refreshed.${r.new_awards ? ` ${r.new_awards} new award${r.new_awards === 1 ? "" : "s"}: the AI is reading ${r.new_awards === 1 ? "it" : "them"} in the background (see New project).` : ""}`);
       await qc.invalidateQueries({ queryKey: KEY }); await router.invalidate();
     } catch (e) { setError(readError(e)); await qc.invalidateQueries({ queryKey: KEY }); } finally { setBusy(""); }
   };

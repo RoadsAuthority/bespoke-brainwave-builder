@@ -275,3 +275,21 @@ create table if not exists import_runs (
   updated      integer not null default 0,
   error        text
 );
+
+-- Tracking official contracts after award: the CPBN notice it came from, and the promised contract period.
+alter table projects add column if not exists source_url text check (source_url ~ '^https://');
+alter table projects add column if not exists starts_on date;
+alter table projects add column if not exists due_on date;
+alter table projects drop constraint if exists projects_contract_period_check;
+alter table projects add constraint projects_contract_period_check check (due_on is null or starts_on is null or due_on >= starts_on);
+create unique index if not exists projects_source_url_idx on projects(source_url) where source_url is not null;
+
+-- What the AI read from an award notice's PDF (winner, amount…), kept so each PDF is fetched and read once.
+-- Shown to staff only, to check before they save it to a project; never published as it is.
+alter table external_tenders add column if not exists award_extract jsonb;
+
+-- Newly published awards wait here to be read by the AI in the background after an import.
+alter table external_tenders add column if not exists award_pending boolean not null default false;
+alter table external_tenders add column if not exists award_attempts integer not null default 0;
+alter table external_tenders add column if not exists award_error text;
+create index if not exists external_tenders_award_pending_idx on external_tenders(first_seen_at) where award_pending;

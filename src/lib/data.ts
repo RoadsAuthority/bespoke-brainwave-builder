@@ -2,7 +2,9 @@ export type Vote = { vote_id: string; ministry: string; accounting_officer: stri
 export const STATUSES = ["Active", "Completed", "Stalled"] as const;
 export const REGIONS = ["Erongo", "Hardap", "//Kharas", "Kavango East", "Kavango West", "Khomas", "Kunene", "Ohangwena", "Omaheke", "Omusati", "Oshana", "Oshikoto", "Otjozondjupa", "Zambezi"] as const;
 /** contractor_id is "" while no contractor has been appointed. */
-export type Tender = { tender_id: string; vote_id: string; contractor_id: string; title: string; region: string; procuring_entity: string; method: string; budgeted_nad: number; awarded_nad: number; paid_to_date_nad: number; physical_progress_pct: number; status: (typeof STATUSES)[number]; is_demo?: boolean };
+export type Tender = { tender_id: string; vote_id: string; contractor_id: string; title: string; region: string; procuring_entity: string; method: string; budgeted_nad: number; awarded_nad: number; paid_to_date_nad: number; physical_progress_pct: number; status: (typeof STATUSES)[number]; is_demo?: boolean;
+  /** Contract period (YYYY-MM-DD) and the official award notice, when known. */
+  starts_on?: string; due_on?: string; source_url?: string };
 export type Contractor = { contractor_id: string; company_name: string; jv_partners: string[] };
 
 export const votes: Vote[] = [
@@ -129,7 +131,9 @@ export function explainTender(L: Ledger, t: Tender) {
   const state = t.status === "Stalled" ? "Work has stalled." : t.status === "Completed" ? "The work is reported as finished." : "Work is under way.";
   if (!c || t.awarded_nad <= 0) return `${who} plans to deliver: ${t.title} (${t.region}), estimated at ${nad(t.budgeted_nad)}. No contractor has been appointed yet.`;
   const over = t.awarded_nad > t.budgeted_nad ? ` That is ${nad(t.awarded_nad - t.budgeted_nad)} more than the government estimated.` : "";
-  return `${who} is paying ${c.company_name} ${nad(t.awarded_nad)} to deliver: ${t.title} (${t.region}).${over} So far ${nad(t.paid_to_date_nad)} (${paidPct(t).toFixed(0)}%) has been paid and about ${t.physical_progress_pct}% of the work is done. ${state}`;
+  const sc = schedule(t);
+  const by = !sc || t.status === "Completed" ? "" : sc.late ? ` It was due on ${t.due_on} and is ${-sc.daysLeft} days late.` : ` It is due by ${t.due_on}.`;
+  return `${who} is paying ${c.company_name} ${nad(t.awarded_nad)} to deliver: ${t.title} (${t.region}).${over} So far ${nad(t.paid_to_date_nad)} (${paidPct(t).toFixed(0)}%) has been paid and about ${t.physical_progress_pct}% of the work is done. ${state}${by}`;
 }
 
 /** Documents a Namibian bidder is typically asked for. The bidding document is the final word. */
@@ -143,13 +147,31 @@ export const READINESS = [
   { id: "profile", label: "Company profile with past work or references" },
 ] as const;
 
+// ---------- Contract period ----------
+const DAY = 86_400_000;
+const at = (d: string) => new Date(`${d}T00:00:00+02:00`).getTime();
+/** Where a contract stands against its promised period. null when the end date isn't known. */
+export function schedule(t: Tender, now = new Date()) {
+  if (!t.due_on) return null;
+  const due = at(t.due_on) + DAY; // the whole due day counts
+  const start = t.starts_on ? at(t.starts_on) : null;
+  const elapsedPct = start !== null && due > start ? Math.min(100, Math.max(0, ((now.getTime() - start) / (due - start)) * 100)) : null;
+  // Whole calendar days (Windhoek) from today to the due date: 0 = due today, -2 = due two days ago.
+  const today = at(new Date(now.getTime() + 2 * 3600_000).toISOString().slice(0, 10));
+  const daysLeft = Math.round((at(t.due_on) - today) / DAY);
+  return { elapsedPct, daysLeft, late: t.status !== "Completed" && daysLeft < 0 };
+}
+/** Contract time used minus work done, in percentage points, before a project counts as behind schedule. */
+export const SCHEDULE_RULE = { behindByPct: 25 };
+
 // ---------- Red flags ----------
-export type Flag = { tender: Tender; kind: "mismatch" | "overrun" | "hiring"; detail: string };
+export type Flag = { tender: Tender; kind: "mismatch" | "overrun" | "hiring" | "late" | "behind"; detail: string };
 /** Minimum progress before the local-hiring rule applies, and the share of promised local jobs expected. */
 export const HIRING_RULE = { minProgressPct: 20, minShareOfPromised: 0.5 };
 /** Red-flag rules: paid% exceeds progress% by more than 20 points; awarded exceeds budgeted;
- *  once work is past 20%, fewer than half the promised local jobs are on site. */
-export function redFlags(list: Tender[], jobs: TenderJobs[]): Flag[] {
+ *  once work is past 20%, fewer than half the promised local jobs are on site;
+ *  past the contract end date and not completed; or contract time used runs 25+ points ahead of work done. */
+export function redFlags(list: Tender[], jobs: TenderJobs[], now = new Date()): Flag[] {
   const out: Flag[] = [];
   for (const t of list) {
     const pp = paidPct(t);
@@ -158,6 +180,10 @@ export function redFlags(list: Tender[], jobs: TenderJobs[]): Flag[] {
     const j = jobs.find((x) => x.tender_id === t.tender_id);
     if (j && j.local_jobs_promised > 0 && t.physical_progress_pct >= HIRING_RULE.minProgressPct && j.local_counted < j.local_jobs_promised * HIRING_RULE.minShareOfPromised)
       out.push({ tender: t, kind: "hiring", detail: `${j.local_counted} of ${j.local_jobs_promised} promised local jobs on site` });
+    const sc = schedule(t, now);
+    if (sc?.late) out.push({ tender: t, kind: "late", detail: `${-sc.daysLeft} days past the contract end date, ${t.physical_progress_pct}% built` });
+    else if (sc && t.status !== "Completed" && sc.elapsedPct !== null && sc.elapsedPct - t.physical_progress_pct > SCHEDULE_RULE.behindByPct)
+      out.push({ tender: t, kind: "behind", detail: `${sc.elapsedPct.toFixed(0)}% of contract time used, ${t.physical_progress_pct}% built` });
   }
   return out;
 }

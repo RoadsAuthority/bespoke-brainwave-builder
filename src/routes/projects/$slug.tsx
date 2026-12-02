@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Users, Briefcase, Megaphone, Pencil } from "lucide-react";
-import { tenderBySlug, voteById, contractorById, jobsFor, jobsPerMillion, explainTender, redFlags, paidPct, nad, type Ledger } from "@/lib/data";
+import { Users, Briefcase, Megaphone, Pencil, CalendarClock, ExternalLink } from "lucide-react";
+import { tenderBySlug, voteById, contractorById, jobsFor, jobsPerMillion, explainTender, redFlags, paidPct, nad, schedule, SCHEDULE_RULE, type Ledger } from "@/lib/data";
 import { canManage } from "@/lib/auth-types";
 import { useLedger, useMe } from "@/lib/session";
 import { PageHead, Bar, Badge, Stat, DemoTag } from "@/components/ui-bits";
@@ -27,6 +27,7 @@ function Project() {
   const v = voteById(L, t.vote_id), c = contractorById(L, t.contractor_id), j = jobsFor(L, t.tender_id);
   const flags = redFlags([t], L.jobs);
   const paid = paidPct(t);
+  const sc = schedule(t);
   return (<>
     <PageHead kicker={`${t.tender_id} · ${t.region}`} title={t.title} sub={explainTender(L, t)} />
     <div className="mb-8 flex flex-wrap items-center gap-2">
@@ -49,6 +50,24 @@ function Project() {
       <Stat label="Still payable" value={nad(Math.max(0, t.awarded_nad - t.paid_to_date_nad))} />
     </div>
     <div className="mt-4 grid gap-2 rounded-lg border border-border bg-card p-4 text-xs sm:grid-cols-2"><div>Paid {paid.toFixed(0)}%<Bar value={paid} tone="warn" /></div><div>Built {t.physical_progress_pct}%<Bar value={t.physical_progress_pct} /></div></div>
+
+    <h2 className="mt-12 mb-4 flex items-center gap-2 font-display text-2xl"><CalendarClock className="size-5" />Is the contractor on time?</h2>
+    {sc ? (
+      <div className="rounded-lg border border-border bg-card p-4">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Stat label="Work started" value={t.starts_on ?? "Not given"} />
+          <Stat label="Promised completion" value={t.due_on!} />
+          <Stat label={t.status === "Completed" ? "Status" : sc.late ? "Late by" : "Time left"} value={t.status === "Completed" ? "Completed" : sc.late ? `${-sc.daysLeft} days` : `${sc.daysLeft} days`} />
+        </div>
+        {sc.elapsedPct !== null && t.status !== "Completed" && (
+          <div className="mt-4 grid gap-2 text-xs sm:grid-cols-2">
+            <div>Contract time used {sc.elapsedPct.toFixed(0)}%<Bar value={sc.elapsedPct} tone={sc.elapsedPct - t.physical_progress_pct > SCHEDULE_RULE.behindByPct ? "danger" : "warn"} /></div>
+            <div>Work done {t.physical_progress_pct}%<Bar value={t.physical_progress_pct} /></div>
+          </div>)}
+        <p className="mt-3 text-xs text-muted-foreground">Work done should keep pace with time used. If you live nearby and see something different, post an update below.</p>
+      </div>
+    ) : <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">The ministry hasn't published the contract period yet, so lateness can't be checked.</p>}
+    {t.source_url && <a href={t.source_url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm text-primary underline"><ExternalLink className="size-4" />Official award notice</a>}
 
     {j && (j.local_jobs_promised > 0 || j.workers_counted > 0) && <>
       <h2 className="mt-12 mb-4 flex items-center gap-2 font-display text-2xl"><Users className="size-5" />Jobs on this project</h2>

@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Award, CalendarPlus, ClipboardCheck, ExternalLink, FileText } from "lucide-react";
-import { READINESS } from "@/lib/data";
+import { READINESS, contractorName, nad, redFlags, schedule, tenderSlug } from "@/lib/data";
 import { listOfficialTenders, type ExternalTender } from "@/lib/tenders.functions";
+import { useLedger } from "@/lib/session";
 import { Badge, PageHead, Stat } from "@/components/ui-bits";
 
 const description = "Government tenders open for bids now, imported daily from the Central Procurement Board of Namibia, with a plain guide to bidding properly.";
@@ -48,6 +49,30 @@ function TenderCard({ t, now }: { t: ExternalTender; now: Date }) {
   );
 }
 
+function AwardRow({ t }: { t: ExternalTender }) {
+  const L = useLedger();
+  const p = t.tracked_by ? L.tenders.find((x) => x.tender_id === t.tracked_by) : undefined;
+  const sc = p && schedule(p);
+  const flags = p ? redFlags([p], L.jobs) : [];
+  return (
+    <li className="flex flex-wrap items-start gap-3 p-3 text-sm">
+      <Award className="mt-0.5 size-4 shrink-0 text-ok" />
+      <div className="min-w-0 flex-1">
+        {p ? <Link to="/projects/$slug" params={{ slug: tenderSlug(p) }} className="font-medium hover:underline">{t.title}</Link> : <p>{t.title}</p>}
+        {p ? (
+          <div className="mt-1 space-y-1">
+            <p className="text-xs">Won by <span className="font-medium">{contractorName(L, p.contractor_id)}</span>{p.awarded_nad > 0 && <> for <span className="font-mono">{nad(p.awarded_nad)}</span></>} · {p.physical_progress_pct}% built
+              {sc && p.status !== "Completed" && (sc.late ? ` · ${-sc.daysLeft} days late` : ` · due ${p.due_on}`)}</p>
+            <div className="flex flex-wrap gap-1"><Badge tone={p.status === "Stalled" ? "danger" : p.status === "Completed" ? "ok" : "muted"}>{p.status}</Badge>
+              {flags.map((f) => <Badge key={f.kind} tone={f.kind === "overrun" ? "warn" : "danger"}>{f.detail}</Badge>)}</div>
+          </div>
+        ) : <p className="mt-1 text-xs text-muted-foreground">Not tracked here yet. The winner is named in the award documents: <a href={t.source_key} target="_blank" rel="noopener noreferrer" className="text-primary underline">read the notice on CPBN</a>.</p>}
+      </div>
+      <span className="font-mono text-xs text-muted-foreground">{t.reference ?? ""} {t.notice_date ? day(`${t.notice_date}T12:00:00Z`) : ""}</span>
+    </li>
+  );
+}
+
 function OpenTenders() {
   const { open, awards, lastImport } = Route.useLoaderData();
   const now = new Date();
@@ -68,14 +93,9 @@ function OpenTenders() {
           <div className="grid gap-3 md:grid-cols-2">{open.map((t) => <TenderCard key={t.id} t={t} now={now} />)}</div>}
 
         {awards.length > 0 && <>
-          <h2 className="mt-12 mb-3 font-display text-2xl">Recent award notices</h2>
-          <p className="mb-3 text-sm text-muted-foreground">Who won. Check that the work gets done: <Link to="/reports" className="text-primary underline">report what you see</Link>.</p>
-          <ul className="divide-y divide-border rounded-lg border border-border bg-card">{awards.map((t) => (
-            <li key={t.id} className="flex flex-wrap items-start gap-3 p-3 text-sm">
-              <Award className="mt-0.5 size-4 shrink-0 text-ok" />
-              <a href={t.source_key} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 hover:underline">{t.title}</a>
-              <span className="font-mono text-xs text-muted-foreground">{t.reference ?? ""} {t.notice_date ? day(`${t.notice_date}T12:00:00Z`) : t.closes_at ? day(t.closes_at) : ""}</span>
-            </li>))}</ul>
+          <h2 className="mt-12 mb-3 font-display text-2xl">Who won, and are they delivering?</h2>
+          <p className="mb-3 text-sm text-muted-foreground">Contracts the CPBN has awarded. Where a ministry tracks one here, you can see the winner, the money paid, the promised completion date and how far the work has got, and <span className="font-medium text-foreground">report what you see on site</span>.</p>
+          <ul className="divide-y divide-border rounded-lg border border-border bg-card">{awards.map((t) => <AwardRow key={t.id} t={t} />)}</ul>
         </>}
       </section>
 

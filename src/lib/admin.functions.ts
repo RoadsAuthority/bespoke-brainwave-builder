@@ -8,7 +8,7 @@ const count = z.number().int().min(0).max(1_000_000);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-31.");
 const text = (max: number) => z.string().trim().max(max);
 
-const entryId = z.string().regex(/^[w-]{1,60}$/).optional();
+const entryId = z.string().regex(/^[\w-]{1,60}$/).optional();
 export const openingInput = z.object({ id: entryId, role: text(100).min(1, "Every job needs a role."), skill: z.enum(SKILLS), count: z.number().int().min(1).max(10_000), requirement: text(300) });
 export const subcontractInput = z.object({ id: entryId, package: text(150).min(1, "Every subcontract needs a name."), value_nad: money, closes: date, youth_reserved: z.boolean() });
 
@@ -28,9 +28,14 @@ export const projectInput = z.object({
   status: z.enum(STATUSES),
   local_jobs_promised: count, workers_counted: count, local_counted: count, youth_counted: count,
   counted_on: z.union([date, z.literal("")]),
+  starts_on: z.union([date, z.literal("")]),
+  due_on: z.union([date, z.literal("")]),
+  /** The official award notice (e.g. its CPBN page) this project tracks */
+  source_url: z.union([z.string().trim().max(500).regex(/^https:\/\/\S+$/, "The notice link must start with https://"), z.literal("")]),
   openings: z.array(openingInput).max(30),
   subcontracts: z.array(subcontractInput).max(30),
-}).refine((p) => p.local_counted <= p.workers_counted && p.youth_counted <= p.workers_counted, { message: "Local and youth workers can't exceed total workers counted.", path: ["workers_counted"] });
+}).refine((p) => p.local_counted <= p.workers_counted && p.youth_counted <= p.workers_counted, { message: "Local and youth workers can't exceed total workers counted.", path: ["workers_counted"] })
+  .refine((p) => !p.starts_on || !p.due_on || p.due_on >= p.starts_on, { message: "The contract end date can't be before its start date.", path: ["due_on"] });
 export type ProjectInput = z.infer<typeof projectInput>;
 
 const pgCode = (e: unknown) => (e as { code?: string }).code;
@@ -68,23 +73,27 @@ export const saveProject = createServerFn({ method: "POST" })
       return list.map((e) => { const id = e.id && !seen.has(e.id) ? e.id : crypto.randomUUID(); seen.add(id); return { ...e, id }; });
     };
     const openings = JSON.stringify(withIds(p.openings)), subcontracts = JSON.stringify(withIds(p.subcontracts)), countedOn = p.counted_on || null;
+    const startsOn = p.starts_on || null, dueOn = p.due_on || null, sourceUrl = p.source_url || null;
     try {
       if (p.original_tender_id) {
         await sql`update projects set tender_id = ${p.tender_id}, vote_id = ${voteId}, contractor_id = ${contractorId}, title = ${p.title}, region = ${p.region},
           procuring_entity = ${p.procuring_entity}, method = ${p.method}, budgeted_nad = ${p.budgeted_nad}, awarded_nad = ${p.awarded_nad},
           paid_to_date_nad = ${p.paid_to_date_nad}, physical_progress_pct = ${p.physical_progress_pct}, status = ${p.status},
           local_jobs_promised = ${p.local_jobs_promised}, workers_counted = ${p.workers_counted}, local_counted = ${p.local_counted},
-          youth_counted = ${p.youth_counted}, counted_on = ${countedOn}, openings = ${openings}, subcontracts = ${subcontracts}, updated_at = now()
+          youth_counted = ${p.youth_counted}, counted_on = ${countedOn}, openings = ${openings}, subcontracts = ${subcontracts},
+          starts_on = ${startsOn}, due_on = ${dueOn}, source_url = ${sourceUrl}, updated_at = now()
           where tender_id = ${p.original_tender_id}`;
       } else {
         await sql`insert into projects (tender_id, vote_id, contractor_id, title, region, procuring_entity, method, budgeted_nad, awarded_nad, paid_to_date_nad,
-            physical_progress_pct, status, local_jobs_promised, workers_counted, local_counted, youth_counted, counted_on, openings, subcontracts, created_by)
+            physical_progress_pct, status, local_jobs_promised, workers_counted, local_counted, youth_counted, counted_on, openings, subcontracts,
+            starts_on, due_on, source_url, created_by)
           values (${p.tender_id}, ${voteId}, ${contractorId}, ${p.title}, ${p.region}, ${p.procuring_entity}, ${p.method}, ${p.budgeted_nad}, ${p.awarded_nad},
             ${p.paid_to_date_nad}, ${p.physical_progress_pct}, ${p.status}, ${p.local_jobs_promised}, ${p.workers_counted}, ${p.local_counted},
-            ${p.youth_counted}, ${countedOn}, ${openings}, ${subcontracts}, ${user.id})`;
+            ${p.youth_counted}, ${countedOn}, ${openings}, ${subcontracts}, ${startsOn}, ${dueOn}, ${sourceUrl}, ${user.id})`;
       }
     } catch (e) {
-      if (pgCode(e) === "23505") throw new Error("A project with this tender number already exists.");
+      if (pgCode(e) === "23505") throw new Error((e as { constraint?: string }).constraint === "projects_source_url_idx"
+        ? "Another project already tracks this award notice." : "A project with this tender number already exists.");
       throw e;
     }
     return { tender_id: p.tender_id };

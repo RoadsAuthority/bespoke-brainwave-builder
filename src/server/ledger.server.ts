@@ -9,7 +9,7 @@ export async function loadLedger(): Promise<Ledger> {
   const [m, c, p, cm, qr, qs, ap] = await Promise.all([
     sql`select * from ministries order by vote_id`,
     sql`select * from contractors order by company_name`,
-    sql`select *, counted_on::text as counted_on_s from projects order by created_at desc`,
+    sql`select *, counted_on::text as counted_on_s, starts_on::text as starts_on_s, due_on::text as due_on_s from projects order by created_at desc`,
     sql`select *, start_date::text as start_date_s, due_date::text as due_date_s, tracking_since::text as tracking_since_s from commitments order by due_date`,
     sql`select r.*, coalesce(array_agg(ph.id order by ph.created_at) filter (where ph.id is not null), '{}') as photo_ids
         from quarterly_reports r left join photos ph on ph.report_id = r.id group by r.id`,
@@ -32,7 +32,9 @@ export async function loadLedger(): Promise<Ledger> {
     contractors: c.map((r) => ({ contractor_id: r["contractor_id"], company_name: r["company_name"], jv_partners: r["jv_partners"] ?? [] })),
     tenders: p.map((r): Tender => ({ tender_id: r["tender_id"], vote_id: r["vote_id"], contractor_id: r["contractor_id"] ?? "", title: r["title"], region: r["region"],
       procuring_entity: r["procuring_entity"], method: r["method"], budgeted_nad: n(r["budgeted_nad"]), awarded_nad: n(r["awarded_nad"]),
-      paid_to_date_nad: n(r["paid_to_date_nad"]), physical_progress_pct: n(r["physical_progress_pct"]), status: r["status"], is_demo: r["is_demo"] })),
+      paid_to_date_nad: n(r["paid_to_date_nad"]), physical_progress_pct: n(r["physical_progress_pct"]), status: r["status"], is_demo: r["is_demo"],
+      ...(r["starts_on_s"] ? { starts_on: day(r["starts_on_s"]) } : {}), ...(r["due_on_s"] ? { due_on: day(r["due_on_s"]) } : {}),
+      ...(r["source_url"] ? { source_url: r["source_url"] as string } : {}) })),
     jobs: p.map((r) => ({ tender_id: r["tender_id"], local_jobs_promised: n(r["local_jobs_promised"]), workers_counted: n(r["workers_counted"]),
       local_counted: n(r["local_counted"]), youth_counted: n(r["youth_counted"]),
       counted_on: r["counted_on_s"] ? day(r["counted_on_s"]) : "",

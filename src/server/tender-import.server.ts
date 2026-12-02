@@ -1,6 +1,8 @@
 // Imports official tenders from the Central Procurement Board of Namibia's public website.
 // Polite by design: two page requests per run, an identifying User-Agent, at most once every
 // few minutes, and only titles/dates/references/document names are kept (documents stay on CPBN).
+// Newly published awards are then queued for the AI to read (award-reader.server.ts): at most a few
+// notices per run, three requests each.
 import { db } from "./db.server";
 import { CPBN_PAGES, looksBroken, parseCpbnList, type CpbnNotice } from "@/lib/cpbn";
 
@@ -16,7 +18,7 @@ async function fetchPage(url: string) {
   return html;
 }
 
-export type ImportResult = { found: number; added: number; updated: number };
+export type ImportResult = { found: number; added: number; updated: number; new_awards: number };
 
 export async function importCpbn(triggeredBy: "button" | "schedule"): Promise<ImportResult> {
   const sql = db();
@@ -31,6 +33,13 @@ export async function importCpbn(triggeredBy: "button" | "schedule"): Promise<Im
       lists.push({ status, notices });
     }
     const rows = lists.flatMap((l) => l.notices.map((n) => ({ ...n, status: l.status })));
+    // Awards we didn't have before (new notices, or open bids that have now been awarded).
+    const awardKeys = rows.filter((r) => r.status === "awarded").map((r) => r.source_key);
+    const known = awardKeys.length ? await sql`select source_key from external_tenders where source = 'cpbn' and status = 'awarded' and source_key = any(${awardKeys})` : [];
+    const knownSet = new Set(known.map((r) => r["source_key"] as string));
+    // The very first import brings in years of old awards: don't queue those for the AI.
+    const [{ count: existing } = { count: 0 }] = await sql`select count(*)::int as count from external_tenders where source = 'cpbn'`;
+    const newAwards = existing ? awardKeys.filter((k) => !knownSet.has(k)) : [];
     // One HTTP round trip for all rows. An award never turns back into an open bid.
     const results = rows.length ? await sql.transaction(rows.map((n) => sql`
       insert into external_tenders (source, source_key, reference, title, closes_at, notice_date, status, documents)
@@ -42,8 +51,11 @@ export async function importCpbn(triggeredBy: "button" | "schedule"): Promise<Im
         documents = excluded.documents, last_seen_at = now()
       returning (xmax = 0) as inserted`)) : [];
     const added = results.filter((r) => r[0]?.["inserted"]).length;
-    const result = { found: rows.length, added, updated: rows.length - added };
+    if (newAwards.length) await sql`update external_tenders set award_pending = true, award_attempts = 0 where source = 'cpbn' and source_key = any(${newAwards}) and award_extract is null`;
+    const result = { found: rows.length, added, updated: rows.length - added, new_awards: newAwards.length };
     await sql`insert into import_runs (source, triggered_by, ok, found, added, updated) values ('cpbn', ${triggeredBy}, true, ${result.found}, ${result.added}, ${result.updated})`;
+    // Read queued award notices after answering (also retries ones whose PDF wasn't up yet).
+    void import("./award-reader.server").then((m) => m.readPendingAwards()).catch((e) => console.error("Background award reading failed", e));
     return result;
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
