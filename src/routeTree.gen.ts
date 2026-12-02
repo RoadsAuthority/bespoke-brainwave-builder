@@ -10,15 +10,50 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BudgetRouteImport } from './routes/budget'
 import { Route as ContractorsRouteImport } from './routes/contractors'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as MyBidsRouteImport } from './routes/my-bids'
+import { Route as OpenTendersRouteImport } from './routes/open-tenders'
+import { Route as OpportunitiesRouteImport } from './routes/opportunities'
 import { Route as RedFlagsRouteImport } from './routes/red-flags'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as TendersRouteImport } from './routes/tenders'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminBidsRouteImport } from './routes/admin/bids'
+import { Route as AdminImportsRouteImport } from './routes/admin/imports'
+import { Route as AdminMinistriesRouteImport } from './routes/admin/ministries'
+import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
+import { Route as AdminUsersRouteImport } from './routes/admin/users'
+import { Route as CommitmentsIndexRouteImport } from './routes/commitments/index'
+import { Route as CommitmentsIdRouteImport } from './routes/commitments/$id'
+import { Route as DocumentsIndexRouteImport } from './routes/documents/index'
+import { Route as DocumentsIdRouteImport } from './routes/documents/$id'
+import { Route as ProjectsSlugRouteImport } from './routes/projects/$slug'
+import { Route as AdminCommitmentsIndexRouteImport } from './routes/admin/commitments/index'
+import { Route as AdminCommitmentsIdRouteImport } from './routes/admin/commitments/$id'
+import { Route as AdminCommitmentsNewRouteImport } from './routes/admin/commitments/new'
+import { Route as AdminDocumentsIndexRouteImport } from './routes/admin/documents/index'
+import { Route as AdminDocumentsIdRouteImport } from './routes/admin/documents/$id'
+import { Route as AdminDocumentsNewRouteImport } from './routes/admin/documents/new'
+import { Route as AdminProjectsSlugRouteImport } from './routes/admin/projects/$slug'
+import { Route as AdminProjectsNewRouteImport } from './routes/admin/projects/new'
+import { Route as ApiCronImportTendersRouteImport } from './routes/api/cron/import-tenders'
+import { Route as ApiPhotosIdRouteImport } from './routes/api/photos/$id'
+import { Route as ApiV1CommitmentsRouteImport } from './routes/api/v1/commitments'
+import { Route as ApiV1DocumentsRouteImport } from './routes/api/v1/documents'
+import { Route as ApiV1ProjectsRouteImport } from './routes/api/v1/projects'
+import { Route as ApiV1ProjectsIdRouteImport } from './routes/api/v1/projects.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BudgetRoute = BudgetRouteImport.update({
@@ -29,6 +64,26 @@ const BudgetRoute = BudgetRouteImport.update({
 const ContractorsRoute = ContractorsRouteImport.update({
   id: '/contractors',
   path: '/contractors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyBidsRoute = MyBidsRouteImport.update({
+  id: '/my-bids',
+  path: '/my-bids',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpenTendersRoute = OpenTendersRouteImport.update({
+  id: '/open-tenders',
+  path: '/open-tenders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpportunitiesRoute = OpportunitiesRouteImport.update({
+  id: '/opportunities',
+  path: '/opportunities',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RedFlagsRoute = RedFlagsRouteImport.update({
@@ -46,55 +101,384 @@ const TendersRoute = TendersRouteImport.update({
   path: '/tenders',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBidsRoute = AdminBidsRouteImport.update({
+  id: '/bids',
+  path: '/bids',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminImportsRoute = AdminImportsRouteImport.update({
+  id: '/imports',
+  path: '/imports',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMinistriesRoute = AdminMinistriesRouteImport.update({
+  id: '/ministries',
+  path: '/ministries',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminModerationRoute = AdminModerationRouteImport.update({
+  id: '/moderation',
+  path: '/moderation',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const CommitmentsIndexRoute = CommitmentsIndexRouteImport.update({
+  id: '/commitments/',
+  path: '/commitments/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommitmentsIdRoute = CommitmentsIdRouteImport.update({
+  id: '/commitments/$id',
+  path: '/commitments/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocumentsIndexRoute = DocumentsIndexRouteImport.update({
+  id: '/documents/',
+  path: '/documents/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocumentsIdRoute = DocumentsIdRouteImport.update({
+  id: '/documents/$id',
+  path: '/documents/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
+  id: '/projects/$slug',
+  path: '/projects/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminCommitmentsIndexRoute = AdminCommitmentsIndexRouteImport.update({
+  id: '/commitments/',
+  path: '/commitments/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCommitmentsIdRoute = AdminCommitmentsIdRouteImport.update({
+  id: '/commitments/$id',
+  path: '/commitments/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCommitmentsNewRoute = AdminCommitmentsNewRouteImport.update({
+  id: '/commitments/new',
+  path: '/commitments/new',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDocumentsIndexRoute = AdminDocumentsIndexRouteImport.update({
+  id: '/documents/',
+  path: '/documents/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDocumentsIdRoute = AdminDocumentsIdRouteImport.update({
+  id: '/documents/$id',
+  path: '/documents/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDocumentsNewRoute = AdminDocumentsNewRouteImport.update({
+  id: '/documents/new',
+  path: '/documents/new',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProjectsSlugRoute = AdminProjectsSlugRouteImport.update({
+  id: '/projects/$slug',
+  path: '/projects/$slug',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProjectsNewRoute = AdminProjectsNewRouteImport.update({
+  id: '/projects/new',
+  path: '/projects/new',
+  getParentRoute: () => AdminRoute,
+} as any)
+const ApiCronImportTendersRoute = ApiCronImportTendersRouteImport.update({
+  id: '/api/cron/import-tenders',
+  path: '/api/cron/import-tenders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPhotosIdRoute = ApiPhotosIdRouteImport.update({
+  id: '/api/photos/$id',
+  path: '/api/photos/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1CommitmentsRoute = ApiV1CommitmentsRouteImport.update({
+  id: '/api/v1/commitments',
+  path: '/api/v1/commitments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1DocumentsRoute = ApiV1DocumentsRouteImport.update({
+  id: '/api/v1/documents',
+  path: '/api/v1/documents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1ProjectsRoute = ApiV1ProjectsRouteImport.update({
+  id: '/api/v1/projects',
+  path: '/api/v1/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1ProjectsIdRoute = ApiV1ProjectsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1ProjectsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/budget': typeof BudgetRoute
   '/contractors': typeof ContractorsRoute
+  '/login': typeof LoginRoute
+  '/my-bids': typeof MyBidsRoute
+  '/open-tenders': typeof OpenTendersRoute
+  '/opportunities': typeof OpportunitiesRoute
   '/red-flags': typeof RedFlagsRoute
   '/reports': typeof ReportsRoute
   '/tenders': typeof TendersRoute
+  '/admin/bids': typeof AdminBidsRoute
+  '/admin/imports': typeof AdminImportsRoute
+  '/admin/ministries': typeof AdminMinistriesRoute
+  '/admin/moderation': typeof AdminModerationRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/commitments/$id': typeof CommitmentsIdRoute
+  '/documents/$id': typeof DocumentsIdRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
+  '/admin/': typeof AdminIndexRoute
+  '/commitments/': typeof CommitmentsIndexRoute
+  '/documents/': typeof DocumentsIndexRoute
+  '/admin/commitments/$id': typeof AdminCommitmentsIdRoute
+  '/admin/commitments/new': typeof AdminCommitmentsNewRoute
+  '/admin/documents/$id': typeof AdminDocumentsIdRoute
+  '/admin/documents/new': typeof AdminDocumentsNewRoute
+  '/admin/projects/$slug': typeof AdminProjectsSlugRoute
+  '/admin/projects/new': typeof AdminProjectsNewRoute
+  '/api/cron/import-tenders': typeof ApiCronImportTendersRoute
+  '/api/photos/$id': typeof ApiPhotosIdRoute
+  '/api/v1/commitments': typeof ApiV1CommitmentsRoute
+  '/api/v1/documents': typeof ApiV1DocumentsRoute
+  '/api/v1/projects': typeof ApiV1ProjectsRouteWithChildren
+  '/admin/commitments/': typeof AdminCommitmentsIndexRoute
+  '/admin/documents/': typeof AdminDocumentsIndexRoute
+  '/api/v1/projects/$id': typeof ApiV1ProjectsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/budget': typeof BudgetRoute
   '/contractors': typeof ContractorsRoute
+  '/login': typeof LoginRoute
+  '/my-bids': typeof MyBidsRoute
+  '/open-tenders': typeof OpenTendersRoute
+  '/opportunities': typeof OpportunitiesRoute
   '/red-flags': typeof RedFlagsRoute
   '/reports': typeof ReportsRoute
   '/tenders': typeof TendersRoute
+  '/admin/bids': typeof AdminBidsRoute
+  '/admin/imports': typeof AdminImportsRoute
+  '/admin/ministries': typeof AdminMinistriesRoute
+  '/admin/moderation': typeof AdminModerationRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/commitments/$id': typeof CommitmentsIdRoute
+  '/documents/$id': typeof DocumentsIdRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
+  '/admin': typeof AdminIndexRoute
+  '/commitments': typeof CommitmentsIndexRoute
+  '/documents': typeof DocumentsIndexRoute
+  '/admin/commitments/$id': typeof AdminCommitmentsIdRoute
+  '/admin/commitments/new': typeof AdminCommitmentsNewRoute
+  '/admin/documents/$id': typeof AdminDocumentsIdRoute
+  '/admin/documents/new': typeof AdminDocumentsNewRoute
+  '/admin/projects/$slug': typeof AdminProjectsSlugRoute
+  '/admin/projects/new': typeof AdminProjectsNewRoute
+  '/api/cron/import-tenders': typeof ApiCronImportTendersRoute
+  '/api/photos/$id': typeof ApiPhotosIdRoute
+  '/api/v1/commitments': typeof ApiV1CommitmentsRoute
+  '/api/v1/documents': typeof ApiV1DocumentsRoute
+  '/api/v1/projects': typeof ApiV1ProjectsRouteWithChildren
+  '/admin/commitments': typeof AdminCommitmentsIndexRoute
+  '/admin/documents': typeof AdminDocumentsIndexRoute
+  '/api/v1/projects/$id': typeof ApiV1ProjectsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/budget': typeof BudgetRoute
   '/contractors': typeof ContractorsRoute
+  '/login': typeof LoginRoute
+  '/my-bids': typeof MyBidsRoute
+  '/open-tenders': typeof OpenTendersRoute
+  '/opportunities': typeof OpportunitiesRoute
   '/red-flags': typeof RedFlagsRoute
   '/reports': typeof ReportsRoute
   '/tenders': typeof TendersRoute
+  '/admin/bids': typeof AdminBidsRoute
+  '/admin/imports': typeof AdminImportsRoute
+  '/admin/ministries': typeof AdminMinistriesRoute
+  '/admin/moderation': typeof AdminModerationRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/commitments/$id': typeof CommitmentsIdRoute
+  '/documents/$id': typeof DocumentsIdRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
+  '/admin/': typeof AdminIndexRoute
+  '/commitments/': typeof CommitmentsIndexRoute
+  '/documents/': typeof DocumentsIndexRoute
+  '/admin/commitments/$id': typeof AdminCommitmentsIdRoute
+  '/admin/commitments/new': typeof AdminCommitmentsNewRoute
+  '/admin/documents/$id': typeof AdminDocumentsIdRoute
+  '/admin/documents/new': typeof AdminDocumentsNewRoute
+  '/admin/projects/$slug': typeof AdminProjectsSlugRoute
+  '/admin/projects/new': typeof AdminProjectsNewRoute
+  '/api/cron/import-tenders': typeof ApiCronImportTendersRoute
+  '/api/photos/$id': typeof ApiPhotosIdRoute
+  '/api/v1/commitments': typeof ApiV1CommitmentsRoute
+  '/api/v1/documents': typeof ApiV1DocumentsRoute
+  '/api/v1/projects': typeof ApiV1ProjectsRouteWithChildren
+  '/admin/commitments/': typeof AdminCommitmentsIndexRoute
+  '/admin/documents/': typeof AdminDocumentsIndexRoute
+  '/api/v1/projects/$id': typeof ApiV1ProjectsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/budget' | '/contractors' | '/red-flags' | '/reports' | '/tenders'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/budget' | '/contractors' | '/red-flags' | '/reports' | '/tenders'
-  id:
-    | '__root__'
     | '/'
+    | '/admin'
     | '/budget'
     | '/contractors'
+    | '/login'
+    | '/my-bids'
+    | '/open-tenders'
+    | '/opportunities'
     | '/red-flags'
     | '/reports'
     | '/tenders'
+    | '/admin/bids'
+    | '/admin/imports'
+    | '/admin/ministries'
+    | '/admin/moderation'
+    | '/admin/users'
+    | '/commitments/$id'
+    | '/documents/$id'
+    | '/projects/$slug'
+    | '/admin/'
+    | '/commitments/'
+    | '/documents/'
+    | '/admin/commitments/$id'
+    | '/admin/commitments/new'
+    | '/admin/documents/$id'
+    | '/admin/documents/new'
+    | '/admin/projects/$slug'
+    | '/admin/projects/new'
+    | '/api/cron/import-tenders'
+    | '/api/photos/$id'
+    | '/api/v1/commitments'
+    | '/api/v1/documents'
+    | '/api/v1/projects'
+    | '/admin/commitments/'
+    | '/admin/documents/'
+    | '/api/v1/projects/$id'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/budget'
+    | '/contractors'
+    | '/login'
+    | '/my-bids'
+    | '/open-tenders'
+    | '/opportunities'
+    | '/red-flags'
+    | '/reports'
+    | '/tenders'
+    | '/admin/bids'
+    | '/admin/imports'
+    | '/admin/ministries'
+    | '/admin/moderation'
+    | '/admin/users'
+    | '/commitments/$id'
+    | '/documents/$id'
+    | '/projects/$slug'
+    | '/admin'
+    | '/commitments'
+    | '/documents'
+    | '/admin/commitments/$id'
+    | '/admin/commitments/new'
+    | '/admin/documents/$id'
+    | '/admin/documents/new'
+    | '/admin/projects/$slug'
+    | '/admin/projects/new'
+    | '/api/cron/import-tenders'
+    | '/api/photos/$id'
+    | '/api/v1/commitments'
+    | '/api/v1/documents'
+    | '/api/v1/projects'
+    | '/admin/commitments'
+    | '/admin/documents'
+    | '/api/v1/projects/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/budget'
+    | '/contractors'
+    | '/login'
+    | '/my-bids'
+    | '/open-tenders'
+    | '/opportunities'
+    | '/red-flags'
+    | '/reports'
+    | '/tenders'
+    | '/admin/bids'
+    | '/admin/imports'
+    | '/admin/ministries'
+    | '/admin/moderation'
+    | '/admin/users'
+    | '/commitments/$id'
+    | '/documents/$id'
+    | '/projects/$slug'
+    | '/admin/'
+    | '/commitments/'
+    | '/documents/'
+    | '/admin/commitments/$id'
+    | '/admin/commitments/new'
+    | '/admin/documents/$id'
+    | '/admin/documents/new'
+    | '/admin/projects/$slug'
+    | '/admin/projects/new'
+    | '/api/cron/import-tenders'
+    | '/api/photos/$id'
+    | '/api/v1/commitments'
+    | '/api/v1/documents'
+    | '/api/v1/projects'
+    | '/admin/commitments/'
+    | '/admin/documents/'
+    | '/api/v1/projects/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   BudgetRoute: typeof BudgetRoute
   ContractorsRoute: typeof ContractorsRoute
+  LoginRoute: typeof LoginRoute
+  MyBidsRoute: typeof MyBidsRoute
+  OpenTendersRoute: typeof OpenTendersRoute
+  OpportunitiesRoute: typeof OpportunitiesRoute
   RedFlagsRoute: typeof RedFlagsRoute
   ReportsRoute: typeof ReportsRoute
   TendersRoute: typeof TendersRoute
+  CommitmentsIdRoute: typeof CommitmentsIdRoute
+  DocumentsIdRoute: typeof DocumentsIdRoute
+  ProjectsSlugRoute: typeof ProjectsSlugRoute
+  CommitmentsIndexRoute: typeof CommitmentsIndexRoute
+  DocumentsIndexRoute: typeof DocumentsIndexRoute
+  ApiCronImportTendersRoute: typeof ApiCronImportTendersRoute
+  ApiPhotosIdRoute: typeof ApiPhotosIdRoute
+  ApiV1CommitmentsRoute: typeof ApiV1CommitmentsRoute
+  ApiV1DocumentsRoute: typeof ApiV1DocumentsRoute
+  ApiV1ProjectsRoute: typeof ApiV1ProjectsRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -104,6 +488,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/budget': {
@@ -118,6 +509,34 @@ declare module '@tanstack/react-router' {
       path: '/contractors'
       fullPath: '/contractors'
       preLoaderRoute: typeof ContractorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-bids': {
+      id: '/my-bids'
+      path: '/my-bids'
+      fullPath: '/my-bids'
+      preLoaderRoute: typeof MyBidsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/open-tenders': {
+      id: '/open-tenders'
+      path: '/open-tenders'
+      fullPath: '/open-tenders'
+      preLoaderRoute: typeof OpenTendersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/opportunities': {
+      id: '/opportunities'
+      path: '/opportunities'
+      fullPath: '/opportunities'
+      preLoaderRoute: typeof OpportunitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/red-flags': {
@@ -141,16 +560,254 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TendersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/bids': {
+      id: '/admin/bids'
+      path: '/bids'
+      fullPath: '/admin/bids'
+      preLoaderRoute: typeof AdminBidsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/imports': {
+      id: '/admin/imports'
+      path: '/imports'
+      fullPath: '/admin/imports'
+      preLoaderRoute: typeof AdminImportsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/ministries': {
+      id: '/admin/ministries'
+      path: '/ministries'
+      fullPath: '/admin/ministries'
+      preLoaderRoute: typeof AdminMinistriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/moderation': {
+      id: '/admin/moderation'
+      path: '/moderation'
+      fullPath: '/admin/moderation'
+      preLoaderRoute: typeof AdminModerationRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/commitments/': {
+      id: '/commitments/'
+      path: '/commitments'
+      fullPath: '/commitments/'
+      preLoaderRoute: typeof CommitmentsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/commitments/$id': {
+      id: '/commitments/$id'
+      path: '/commitments/$id'
+      fullPath: '/commitments/$id'
+      preLoaderRoute: typeof CommitmentsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/documents/': {
+      id: '/documents/'
+      path: '/documents'
+      fullPath: '/documents/'
+      preLoaderRoute: typeof DocumentsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/documents/$id': {
+      id: '/documents/$id'
+      path: '/documents/$id'
+      fullPath: '/documents/$id'
+      preLoaderRoute: typeof DocumentsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$slug': {
+      id: '/projects/$slug'
+      path: '/projects/$slug'
+      fullPath: '/projects/$slug'
+      preLoaderRoute: typeof ProjectsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/commitments/': {
+      id: '/admin/commitments/'
+      path: '/commitments'
+      fullPath: '/admin/commitments/'
+      preLoaderRoute: typeof AdminCommitmentsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/commitments/$id': {
+      id: '/admin/commitments/$id'
+      path: '/commitments/$id'
+      fullPath: '/admin/commitments/$id'
+      preLoaderRoute: typeof AdminCommitmentsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/commitments/new': {
+      id: '/admin/commitments/new'
+      path: '/commitments/new'
+      fullPath: '/admin/commitments/new'
+      preLoaderRoute: typeof AdminCommitmentsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/documents/': {
+      id: '/admin/documents/'
+      path: '/documents'
+      fullPath: '/admin/documents/'
+      preLoaderRoute: typeof AdminDocumentsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/documents/$id': {
+      id: '/admin/documents/$id'
+      path: '/documents/$id'
+      fullPath: '/admin/documents/$id'
+      preLoaderRoute: typeof AdminDocumentsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/documents/new': {
+      id: '/admin/documents/new'
+      path: '/documents/new'
+      fullPath: '/admin/documents/new'
+      preLoaderRoute: typeof AdminDocumentsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/projects/$slug': {
+      id: '/admin/projects/$slug'
+      path: '/projects/$slug'
+      fullPath: '/admin/projects/$slug'
+      preLoaderRoute: typeof AdminProjectsSlugRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/projects/new': {
+      id: '/admin/projects/new'
+      path: '/projects/new'
+      fullPath: '/admin/projects/new'
+      preLoaderRoute: typeof AdminProjectsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/api/cron/import-tenders': {
+      id: '/api/cron/import-tenders'
+      path: '/api/cron/import-tenders'
+      fullPath: '/api/cron/import-tenders'
+      preLoaderRoute: typeof ApiCronImportTendersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/photos/$id': {
+      id: '/api/photos/$id'
+      path: '/api/photos/$id'
+      fullPath: '/api/photos/$id'
+      preLoaderRoute: typeof ApiPhotosIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/commitments': {
+      id: '/api/v1/commitments'
+      path: '/api/v1/commitments'
+      fullPath: '/api/v1/commitments'
+      preLoaderRoute: typeof ApiV1CommitmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/documents': {
+      id: '/api/v1/documents'
+      path: '/api/v1/documents'
+      fullPath: '/api/v1/documents'
+      preLoaderRoute: typeof ApiV1DocumentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/projects': {
+      id: '/api/v1/projects'
+      path: '/api/v1/projects'
+      fullPath: '/api/v1/projects'
+      preLoaderRoute: typeof ApiV1ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/projects/$id': {
+      id: '/api/v1/projects/$id'
+      path: '/$id'
+      fullPath: '/api/v1/projects/$id'
+      preLoaderRoute: typeof ApiV1ProjectsIdRouteImport
+      parentRoute: typeof ApiV1ProjectsRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminBidsRoute: typeof AdminBidsRoute
+  AdminImportsRoute: typeof AdminImportsRoute
+  AdminMinistriesRoute: typeof AdminMinistriesRoute
+  AdminModerationRoute: typeof AdminModerationRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminCommitmentsIdRoute: typeof AdminCommitmentsIdRoute
+  AdminCommitmentsNewRoute: typeof AdminCommitmentsNewRoute
+  AdminDocumentsIdRoute: typeof AdminDocumentsIdRoute
+  AdminDocumentsNewRoute: typeof AdminDocumentsNewRoute
+  AdminProjectsSlugRoute: typeof AdminProjectsSlugRoute
+  AdminProjectsNewRoute: typeof AdminProjectsNewRoute
+  AdminCommitmentsIndexRoute: typeof AdminCommitmentsIndexRoute
+  AdminDocumentsIndexRoute: typeof AdminDocumentsIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminBidsRoute: AdminBidsRoute,
+  AdminImportsRoute: AdminImportsRoute,
+  AdminMinistriesRoute: AdminMinistriesRoute,
+  AdminModerationRoute: AdminModerationRoute,
+  AdminUsersRoute: AdminUsersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminCommitmentsIdRoute: AdminCommitmentsIdRoute,
+  AdminCommitmentsNewRoute: AdminCommitmentsNewRoute,
+  AdminDocumentsIdRoute: AdminDocumentsIdRoute,
+  AdminDocumentsNewRoute: AdminDocumentsNewRoute,
+  AdminProjectsSlugRoute: AdminProjectsSlugRoute,
+  AdminProjectsNewRoute: AdminProjectsNewRoute,
+  AdminCommitmentsIndexRoute: AdminCommitmentsIndexRoute,
+  AdminDocumentsIndexRoute: AdminDocumentsIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface ApiV1ProjectsRouteChildren {
+  ApiV1ProjectsIdRoute: typeof ApiV1ProjectsIdRoute
+}
+
+const ApiV1ProjectsRouteChildren: ApiV1ProjectsRouteChildren = {
+  ApiV1ProjectsIdRoute: ApiV1ProjectsIdRoute,
+}
+
+const ApiV1ProjectsRouteWithChildren = ApiV1ProjectsRoute._addFileChildren(
+  ApiV1ProjectsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   BudgetRoute: BudgetRoute,
   ContractorsRoute: ContractorsRoute,
+  LoginRoute: LoginRoute,
+  MyBidsRoute: MyBidsRoute,
+  OpenTendersRoute: OpenTendersRoute,
+  OpportunitiesRoute: OpportunitiesRoute,
   RedFlagsRoute: RedFlagsRoute,
   ReportsRoute: ReportsRoute,
   TendersRoute: TendersRoute,
+  CommitmentsIdRoute: CommitmentsIdRoute,
+  DocumentsIdRoute: DocumentsIdRoute,
+  ProjectsSlugRoute: ProjectsSlugRoute,
+  CommitmentsIndexRoute: CommitmentsIndexRoute,
+  DocumentsIndexRoute: DocumentsIndexRoute,
+  ApiCronImportTendersRoute: ApiCronImportTendersRoute,
+  ApiPhotosIdRoute: ApiPhotosIdRoute,
+  ApiV1CommitmentsRoute: ApiV1CommitmentsRoute,
+  ApiV1DocumentsRoute: ApiV1DocumentsRoute,
+  ApiV1ProjectsRoute: ApiV1ProjectsRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

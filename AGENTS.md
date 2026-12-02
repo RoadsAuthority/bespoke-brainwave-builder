@@ -29,6 +29,52 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Keep citizen report reads in a public server function with a publishable client; this allows SSR without exposing privileged credentials.
-- Store report evidence in private Cloud Storage with owner-folder uploads and published-report read policies; temporary links respect workspace restrictions.
-- Submit citizen reports through the browser Cloud client as the signed-in user; RLS enforces ownership and database constraints validate submissions.
+## Project data: Neon (decided 2026-12-01)
+
+Lovable Cloud was unreachable, so all app data, sign-in and photos moved to the owner's
+Neon Postgres database. Lovable Cloud (`src/integrations/supabase`) is no longer used.
+
+- **Schema** lives in `db/schema.sql` (idempotent) and is applied with `npm run db:setup`;
+  not in `drizzle/` or `supabase/migrations/`, which belong to Lovable Cloud.
+- **Connection**: `DATABASE_URL` comes from `.env.local` locally (git-ignored) and from Lovable
+  Secrets when hosted. Never put it in `.env`: that file is committed.
+- **Server-only code** lives in `src/server/`. Import it inside server-function handlers with
+  `await import(...)`, never at the top of a route or `*.functions.ts` file.
+- **Auth**: own accounts (PBKDF2 hashes, HttpOnly session cookie, SHA-256 of the token stored).
+  Roles: `superadmin`, `ministry_admin` (scoped to one `vote_id`), `citizen`. Every admin server
+  function re-checks the role; page guards are only for UX.
+- **Photos** are compressed in the browser (which also strips EXIF/GPS), stored in `photos.data`,
+  and served by `/api/photos/:id`; photos on hidden updates are visible to moderating staff only.
+- **Public read-only API** under `/api/v1/` must stay backwards compatible.
+
+## AI document summaries: Google Gemini free tier (decided 2026-12-02)
+
+Exception to the "Lovable AI gateway" rule above: the owner has no budget for gateway credits, so
+document summaries use the Gemini API's free tier directly (`src/server/ai.server.ts`).
+
+- **Key**: `GEMINI_API_KEY` in `.env.local` locally and in Lovable Secrets when hosted; server-only.
+  Optional `GEMINI_MODELS` (comma-separated) overrides the fallback list of models.
+- **Public documents only.** Free-tier input may be used by Google to improve its models. Never send
+  personal data, user accounts or unpublished material to it.
+- **Never publish AI output unchecked.** Every key point must quote the source; the server re-checks
+  quotes and figures against the stored text, and staff must publish by hand. Keep it that way.
+- The app must keep working without a key: staff can always write summaries themselves.
+
+## Citizen bids and official tenders (decided 2026-12-02)
+
+- **Official government tenders can't be bid on in this app.** The Public Procurement Act requires
+  bids through the official channel (e-GP portal or tender box). `/open-tenders` lists them and
+  guides people there; never add a way to "submit" an official bid here.
+- **Quotes on project subcontracts and job applications** are taken in the app
+  (`subcontract_quotes`, `job_applications`). Bidders' details and prices are private to the
+  bidder and the project's ministry staff. The public sees counts, and the winner's business name.
+  Staff of the responsible ministry can't bid on its work.
+- Jobs and subcontracts are JSON entries in `projects`; each has a stable `id` that bids point at.
+  Keep ids when editing (`saveProject` does).
+- **Tender import** (`src/server/tender-import.server.ts`) reads CPBN's public HTML lists; there is
+  no feed or API. Keep it polite: two requests per run, identifying User-Agent, at most every few
+  minutes, store titles/dates/references/document names only and link back to CPBN.
+  The e-GP portal (egp1.gov.na) refused automated requests when checked; don't try to get around that.
+- **Daily run**: `.github/workflows/import-tenders.yml` POSTs to `/api/cron/import-tenders` with
+  `CRON_SECRET`. Set `CRON_SECRET` in Lovable Secrets, and `SITE_URL` + `CRON_SECRET` as GitHub
+  repository secrets.

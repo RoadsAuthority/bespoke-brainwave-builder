@@ -13,7 +13,8 @@ import { useEffect, type ReactNode } from "react";
 import { Shell } from "../components/ui-bits";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { supabase } from "@/integrations/supabase/client";
+import { getLedger } from "@/lib/ledger.functions";
+import { getMe } from "@/lib/auth.functions";
 
 function NotFoundComponent() {
   return (
@@ -76,6 +77,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Public ledger + signed-in user, shared by every page via useLedger()/useMe() in src/lib/session.ts.
+  loader: async () => {
+    const [ledger, me] = await Promise.all([getLedger(), getMe()]);
+    return { ledger, me };
+  },
+  staleTime: 30_000,
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -123,16 +130,6 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const router = useRouter();
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return;
-      queryClient.invalidateQueries({ queryKey: ["report-user"] });
-      router.invalidate();
-    });
-    return () => data.subscription.unsubscribe();
-  }, [queryClient, router]);
-
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
