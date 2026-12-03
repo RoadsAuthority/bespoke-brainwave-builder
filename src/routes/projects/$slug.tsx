@@ -88,7 +88,7 @@ function Project() {
       </div>
     </>}
 
-    <h2 className="mt-12 mb-4 flex items-center gap-2 font-display text-2xl"><Megaphone className="size-5" />Progress from the ground</h2>
+    <h2 id="report" className="mt-12 mb-4 flex scroll-mt-4 items-center gap-2 font-display text-2xl"><Megaphone className="size-5" />Progress from the ground</h2>
     <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
       <UpdateForm key={t.tender_id} tenders={[t]} defaultTenderId={t.tender_id} lockProject />
       <UpdatesTimeline tenderId={t.tender_id} />

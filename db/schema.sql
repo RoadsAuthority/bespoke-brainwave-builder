@@ -293,3 +293,7 @@ alter table external_tenders add column if not exists award_pending boolean not 
 alter table external_tenders add column if not exists award_attempts integer not null default 0;
 alter table external_tenders add column if not exists award_error text;
 create index if not exists external_tenders_award_pending_idx on external_tenders(first_seen_at) where award_pending;
+
+-- Winners of an award as confirmed by staff (checked against the official notice). This is what the public sees.
+alter table external_tenders add column if not exists award_published jsonb;
+alter table external_tenders add column if not exists award_published_by uuid references users(id) on delete set null;

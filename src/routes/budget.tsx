@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { nad } from "@/lib/data";
 import { useLedger } from "@/lib/session";
 import { PageHead, Bar, Badge, DemoTag } from "@/components/ui-bits";
@@ -16,7 +16,7 @@ function Budget() {
         </dl>
         <div className="mt-3"><Bar value={r} /></div>
         <ul className="mt-4 space-y-1 text-sm">{v.achievements.map((a) => <li key={a}>✓ {a}</li>)}</ul>
-        <p className="mt-3 text-xs text-muted-foreground">{tenders.filter((t) => t.vote_id === v.vote_id).length} linked tenders</p>
+        {(() => { const n = tenders.filter((t) => t.vote_id === v.vote_id).length; return <p className="mt-3 text-xs text-muted-foreground">{n ? <Link to="/tenders" className="underline hover:text-foreground">{n} project{n === 1 ? "" : "s"} funded from this vote</Link> : "No projects linked yet"}</p>; })()}
       </article>); })}</div>
   </>);
 }

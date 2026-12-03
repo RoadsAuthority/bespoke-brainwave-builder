@@ -121,14 +121,28 @@ function NewProject() {
   const { notice } = Route.useLoaderData();
   const { from } = Route.useSearch();
   // Readings saved before per-winner totals existed are ignored (read again).
-  const [reading, setReading] = useState<AwardReading | null>(notice?.award && Array.isArray(notice.award.winners) ? notice.award : null);
+  const [reading, setReading] = useState<AwardReading | null>(notice?.reading && Array.isArray(notice.reading.winners) ? notice.reading : null);
   const [chosen, setChosen] = useState(0);
-  const winner = reading?.found ? reading.winners[chosen] : undefined;
+  // Winners confirmed on the Awards page (possibly corrected) come before the AI's raw reading.
+  const published = notice?.award ?? null;
+  const winner = published ? published.winners[chosen] : reading?.found ? reading.winners[chosen] : undefined;
   const prefill = notice ? { ...projectFromNotice(notice, REGIONS), source_url: notice.source_key,
     ...(winner ? { contractor_name: winner.name, ...(winner.amount_nad !== null ? { awarded_nad: Math.round(winner.amount_nad) } : {}) } : {}) } : undefined;
   return (<>
     <PageHead kicker="New project" title="Add a project" sub="Enter what's on the award notice. You can post progress updates with photos once it's saved." />
-    {notice ? <FromNotice key={notice.id} n={notice} reading={reading} onRead={(r) => { setChosen(0); setReading(r); }} chosen={chosen} onChoose={setChosen} />
+    {notice && published ? (
+      <div className="mb-6 space-y-2 rounded-lg border border-primary/40 bg-card p-4 text-sm">
+        <p className="font-medium">Filling in from CPBN notice {notice.reference}: winners confirmed on the <Link to="/admin/awards/$id" params={{ id: notice.id }} className="text-primary underline">Awards page</Link></p>
+        {notice.tracked_by && <p role="alert" className="text-destructive">This notice is already tracked by project {notice.tracked_by}.</p>}
+        {published.winners.length > 1 && <fieldset><legend>{published.winners.length} suppliers won parts of this tender. A project follows one contract: pick it.</legend>
+          <div className="mt-2 grid gap-1">{published.winners.map((w, i) => (
+            <label key={w.name} className="flex flex-wrap items-center gap-2 rounded-md px-2 py-1 hover:bg-muted">
+              <input type="radio" name="winner" checked={chosen === i} onChange={() => setChosen(i)} />
+              <span className="min-w-0 flex-1">{w.name}</span><span className="font-mono">{w.amount_nad === null ? "not stated" : nad(w.amount_nad)}</span>
+            </label>))}</div></fieldset>}
+        <p className="text-xs text-muted-foreground">The winner and amount are filled in below. Add the contract period from the signed contract, then save.</p>
+      </div>
+    ) : notice ? <FromNotice key={notice.id} n={notice} reading={reading} onRead={(r) => { setChosen(0); setReading(r); }} chosen={chosen} onChoose={setChosen} />
       : from ? <p role="alert" className="mb-6 text-sm text-destructive">That award notice wasn't found.</p> : <NoticePicker />}
     <ProjectForm key={`${notice?.id ?? "blank"}-${reading?.read_at ?? ""}-${chosen}`} {...(prefill ? { prefill } : {})} />
   </>);

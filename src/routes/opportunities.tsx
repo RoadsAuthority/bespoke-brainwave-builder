@@ -6,7 +6,7 @@ import { PageHead, Stat } from "@/components/ui-bits";
 import { OpeningCard, SubcontractCard } from "@/components/opportunity-cards";
 
 export const Route = createFileRoute("/opportunities")({
-  head: () => ({ meta: [{ title: "Work on public projects · OpenGov Namibia" }, { name: "description", content: "Jobs and subcontracts created by public tenders, by region and skill, with a readiness checklist for youth-owned businesses." }, { property: "og:title", content: "Work on public projects · OpenGov Namibia" }, { property: "og:description", content: "Jobs and subcontracts created by public tenders, by region and skill, with a readiness checklist for youth-owned businesses." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Work on public projects · OpenGov Namibia" }, { name: "description", content: "Jobs and subcontracts created by public projects, by region and skill, with a readiness checklist for youth-owned businesses." }, { property: "og:title", content: "Work on public projects · OpenGov Namibia" }, { property: "og:description", content: "Jobs and subcontracts created by public projects, by region and skill, with a readiness checklist for youth-owned businesses." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Opportunities,
 });
 
@@ -29,7 +29,7 @@ function Opportunities() {
   const jobs = rows.flatMap(({ t, j }) => j.openings.filter((o) => skill === "All" || o.skill === skill).map((o) => ({ t, o })));
   const subs = rows.flatMap(({ t, j }) => j.subcontracts.filter((s) => !youthOnly || s.youth_reserved).map((s) => ({ t, s })));
   return (<>
-    <PageHead kicker="Public money → local work" title="Work on public projects" sub="Every tender creates jobs and smaller contracts. Find the ones near you." />
+    <PageHead kicker="Public money → local work" title="Work on public projects" sub="Every public project creates jobs and smaller contracts. Find the ones near you." />
     <div className="mb-8 grid gap-4 sm:grid-cols-3">
       <Stat label="Open positions" value={String(totals.openPositions)} note="on active public projects" />
       <Stat label="Subcontracts" value={String(totals.subcontracts)} note="open to small businesses" />

@@ -20,7 +20,7 @@ function Index() {
       <Stat label="Allocated" value={nad(alloc)} note={`${votes.length} votes tracked`} />
       <Stat label="Spent" value={nad(spent)} note={`${pct(spent, alloc).toFixed(1)}% execution`} />
       <Stat label="Unspent" value={nad(alloc - spent)} />
-      <Stat label="Red flags" value={String(flags.length)} note={`across ${tenders.length} tenders`} />
+      <Stat label="Red flags" value={String(flags.length)} note={`across ${tenders.length} projects`} />
     </div>
     {commitments.rows.length > 0 && <section className="mt-6 rounded-lg border border-border bg-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">

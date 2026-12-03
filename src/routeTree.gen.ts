@@ -30,7 +30,10 @@ import { Route as CommitmentsIndexRouteImport } from './routes/commitments/index
 import { Route as CommitmentsIdRouteImport } from './routes/commitments/$id'
 import { Route as DocumentsIndexRouteImport } from './routes/documents/index'
 import { Route as DocumentsIdRouteImport } from './routes/documents/$id'
+import { Route as OpenTendersIdRouteImport } from './routes/open-tenders_.$id'
 import { Route as ProjectsSlugRouteImport } from './routes/projects/$slug'
+import { Route as AdminAwardsIndexRouteImport } from './routes/admin/awards/index'
+import { Route as AdminAwardsIdRouteImport } from './routes/admin/awards/$id'
 import { Route as AdminCommitmentsIndexRouteImport } from './routes/admin/commitments/index'
 import { Route as AdminCommitmentsIdRouteImport } from './routes/admin/commitments/$id'
 import { Route as AdminCommitmentsNewRouteImport } from './routes/admin/commitments/new'
@@ -151,10 +154,25 @@ const DocumentsIdRoute = DocumentsIdRouteImport.update({
   path: '/documents/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OpenTendersIdRoute = OpenTendersIdRouteImport.update({
+  id: '/open-tenders_/$id',
+  path: '/open-tenders/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
   id: '/projects/$slug',
   path: '/projects/$slug',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAwardsIndexRoute = AdminAwardsIndexRouteImport.update({
+  id: '/awards/',
+  path: '/awards/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAwardsIdRoute = AdminAwardsIdRouteImport.update({
+  id: '/awards/$id',
+  path: '/awards/$id',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminCommitmentsIndexRoute = AdminCommitmentsIndexRouteImport.update({
   id: '/commitments/',
@@ -246,10 +264,12 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminUsersRoute
   '/commitments/$id': typeof CommitmentsIdRoute
   '/documents/$id': typeof DocumentsIdRoute
+  '/open-tenders/$id': typeof OpenTendersIdRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/commitments/': typeof CommitmentsIndexRoute
   '/documents/': typeof DocumentsIndexRoute
+  '/admin/awards/$id': typeof AdminAwardsIdRoute
   '/admin/commitments/$id': typeof AdminCommitmentsIdRoute
   '/admin/commitments/new': typeof AdminCommitmentsNewRoute
   '/admin/documents/$id': typeof AdminDocumentsIdRoute
@@ -261,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/commitments': typeof ApiV1CommitmentsRoute
   '/api/v1/documents': typeof ApiV1DocumentsRoute
   '/api/v1/projects': typeof ApiV1ProjectsRouteWithChildren
+  '/admin/awards/': typeof AdminAwardsIndexRoute
   '/admin/commitments/': typeof AdminCommitmentsIndexRoute
   '/admin/documents/': typeof AdminDocumentsIndexRoute
   '/api/v1/projects/$id': typeof ApiV1ProjectsIdRoute
@@ -283,10 +304,12 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersRoute
   '/commitments/$id': typeof CommitmentsIdRoute
   '/documents/$id': typeof DocumentsIdRoute
+  '/open-tenders/$id': typeof OpenTendersIdRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/admin': typeof AdminIndexRoute
   '/commitments': typeof CommitmentsIndexRoute
   '/documents': typeof DocumentsIndexRoute
+  '/admin/awards/$id': typeof AdminAwardsIdRoute
   '/admin/commitments/$id': typeof AdminCommitmentsIdRoute
   '/admin/commitments/new': typeof AdminCommitmentsNewRoute
   '/admin/documents/$id': typeof AdminDocumentsIdRoute
@@ -298,6 +321,7 @@ export interface FileRoutesByTo {
   '/api/v1/commitments': typeof ApiV1CommitmentsRoute
   '/api/v1/documents': typeof ApiV1DocumentsRoute
   '/api/v1/projects': typeof ApiV1ProjectsRouteWithChildren
+  '/admin/awards': typeof AdminAwardsIndexRoute
   '/admin/commitments': typeof AdminCommitmentsIndexRoute
   '/admin/documents': typeof AdminDocumentsIndexRoute
   '/api/v1/projects/$id': typeof ApiV1ProjectsIdRoute
@@ -322,10 +346,12 @@ export interface FileRoutesById {
   '/admin/users': typeof AdminUsersRoute
   '/commitments/$id': typeof CommitmentsIdRoute
   '/documents/$id': typeof DocumentsIdRoute
+  '/open-tenders_/$id': typeof OpenTendersIdRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/commitments/': typeof CommitmentsIndexRoute
   '/documents/': typeof DocumentsIndexRoute
+  '/admin/awards/$id': typeof AdminAwardsIdRoute
   '/admin/commitments/$id': typeof AdminCommitmentsIdRoute
   '/admin/commitments/new': typeof AdminCommitmentsNewRoute
   '/admin/documents/$id': typeof AdminDocumentsIdRoute
@@ -337,6 +363,7 @@ export interface FileRoutesById {
   '/api/v1/commitments': typeof ApiV1CommitmentsRoute
   '/api/v1/documents': typeof ApiV1DocumentsRoute
   '/api/v1/projects': typeof ApiV1ProjectsRouteWithChildren
+  '/admin/awards/': typeof AdminAwardsIndexRoute
   '/admin/commitments/': typeof AdminCommitmentsIndexRoute
   '/admin/documents/': typeof AdminDocumentsIndexRoute
   '/api/v1/projects/$id': typeof ApiV1ProjectsIdRoute
@@ -362,10 +389,12 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/commitments/$id'
     | '/documents/$id'
+    | '/open-tenders/$id'
     | '/projects/$slug'
     | '/admin/'
     | '/commitments/'
     | '/documents/'
+    | '/admin/awards/$id'
     | '/admin/commitments/$id'
     | '/admin/commitments/new'
     | '/admin/documents/$id'
@@ -377,6 +406,7 @@ export interface FileRouteTypes {
     | '/api/v1/commitments'
     | '/api/v1/documents'
     | '/api/v1/projects'
+    | '/admin/awards/'
     | '/admin/commitments/'
     | '/admin/documents/'
     | '/api/v1/projects/$id'
@@ -399,10 +429,12 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/commitments/$id'
     | '/documents/$id'
+    | '/open-tenders/$id'
     | '/projects/$slug'
     | '/admin'
     | '/commitments'
     | '/documents'
+    | '/admin/awards/$id'
     | '/admin/commitments/$id'
     | '/admin/commitments/new'
     | '/admin/documents/$id'
@@ -414,6 +446,7 @@ export interface FileRouteTypes {
     | '/api/v1/commitments'
     | '/api/v1/documents'
     | '/api/v1/projects'
+    | '/admin/awards'
     | '/admin/commitments'
     | '/admin/documents'
     | '/api/v1/projects/$id'
@@ -437,10 +470,12 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/commitments/$id'
     | '/documents/$id'
+    | '/open-tenders_/$id'
     | '/projects/$slug'
     | '/admin/'
     | '/commitments/'
     | '/documents/'
+    | '/admin/awards/$id'
     | '/admin/commitments/$id'
     | '/admin/commitments/new'
     | '/admin/documents/$id'
@@ -452,6 +487,7 @@ export interface FileRouteTypes {
     | '/api/v1/commitments'
     | '/api/v1/documents'
     | '/api/v1/projects'
+    | '/admin/awards/'
     | '/admin/commitments/'
     | '/admin/documents/'
     | '/api/v1/projects/$id'
@@ -471,6 +507,7 @@ export interface RootRouteChildren {
   TendersRoute: typeof TendersRoute
   CommitmentsIdRoute: typeof CommitmentsIdRoute
   DocumentsIdRoute: typeof DocumentsIdRoute
+  OpenTendersIdRoute: typeof OpenTendersIdRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
   CommitmentsIndexRoute: typeof CommitmentsIndexRoute
   DocumentsIndexRoute: typeof DocumentsIndexRoute
@@ -630,12 +667,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocumentsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/open-tenders_/$id': {
+      id: '/open-tenders_/$id'
+      path: '/open-tenders/$id'
+      fullPath: '/open-tenders/$id'
+      preLoaderRoute: typeof OpenTendersIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/$slug': {
       id: '/projects/$slug'
       path: '/projects/$slug'
       fullPath: '/projects/$slug'
       preLoaderRoute: typeof ProjectsSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/awards/': {
+      id: '/admin/awards/'
+      path: '/awards'
+      fullPath: '/admin/awards/'
+      preLoaderRoute: typeof AdminAwardsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/awards/$id': {
+      id: '/admin/awards/$id'
+      path: '/awards/$id'
+      fullPath: '/admin/awards/$id'
+      preLoaderRoute: typeof AdminAwardsIdRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/commitments/': {
       id: '/admin/commitments/'
@@ -745,12 +803,14 @@ interface AdminRouteChildren {
   AdminModerationRoute: typeof AdminModerationRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminAwardsIdRoute: typeof AdminAwardsIdRoute
   AdminCommitmentsIdRoute: typeof AdminCommitmentsIdRoute
   AdminCommitmentsNewRoute: typeof AdminCommitmentsNewRoute
   AdminDocumentsIdRoute: typeof AdminDocumentsIdRoute
   AdminDocumentsNewRoute: typeof AdminDocumentsNewRoute
   AdminProjectsSlugRoute: typeof AdminProjectsSlugRoute
   AdminProjectsNewRoute: typeof AdminProjectsNewRoute
+  AdminAwardsIndexRoute: typeof AdminAwardsIndexRoute
   AdminCommitmentsIndexRoute: typeof AdminCommitmentsIndexRoute
   AdminDocumentsIndexRoute: typeof AdminDocumentsIndexRoute
 }
@@ -762,12 +822,14 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminModerationRoute: AdminModerationRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminAwardsIdRoute: AdminAwardsIdRoute,
   AdminCommitmentsIdRoute: AdminCommitmentsIdRoute,
   AdminCommitmentsNewRoute: AdminCommitmentsNewRoute,
   AdminDocumentsIdRoute: AdminDocumentsIdRoute,
   AdminDocumentsNewRoute: AdminDocumentsNewRoute,
   AdminProjectsSlugRoute: AdminProjectsSlugRoute,
   AdminProjectsNewRoute: AdminProjectsNewRoute,
+  AdminAwardsIndexRoute: AdminAwardsIndexRoute,
   AdminCommitmentsIndexRoute: AdminCommitmentsIndexRoute,
   AdminDocumentsIndexRoute: AdminDocumentsIndexRoute,
 }
@@ -800,6 +862,7 @@ const rootRouteChildren: RootRouteChildren = {
   TendersRoute: TendersRoute,
   CommitmentsIdRoute: CommitmentsIdRoute,
   DocumentsIdRoute: DocumentsIdRoute,
+  OpenTendersIdRoute: OpenTendersIdRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
   CommitmentsIndexRoute: CommitmentsIndexRoute,
   DocumentsIndexRoute: DocumentsIndexRoute,

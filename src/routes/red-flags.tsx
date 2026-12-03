@@ -4,7 +4,7 @@ import { useLedger } from "@/lib/session";
 
 const LABEL = { mismatch: "Payment ahead of progress", overrun: "Budget overrun", hiring: "Local hiring shortfall", late: "Past completion date", behind: "Behind schedule" } as const;
 import { PageHead, Badge } from "@/components/ui-bits";
-export const Route = createFileRoute("/red-flags")({ head: () => ({ meta: [{ title: "Audit red flags · OpenGov Namibia" }, { name: "description", content: "Automatic alerts for tenders paid ahead of physical progress, awarded above budget, or short of promised local jobs." }, { property: "og:title", content: "Audit red flags · OpenGov Namibia" }, { property: "og:description", content: "Automatic alerts for tenders paid ahead of physical progress, awarded above budget, or short of promised local jobs." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: Flags });
+export const Route = createFileRoute("/red-flags")({ head: () => ({ meta: [{ title: "Audit red flags · OpenGov Namibia" }, { name: "description", content: "Automatic alerts for projects paid ahead of physical progress, awarded above budget, or short of promised local jobs." }, { property: "og:title", content: "Audit red flags · OpenGov Namibia" }, { property: "og:description", content: "Automatic alerts for projects paid ahead of physical progress, awarded above budget, or short of promised local jobs." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: Flags });
 function Flags() {
   const L = useLedger();
   const flags = redFlags(L.tenders, L.jobs);

@@ -20,7 +20,7 @@ function AdminLayout() {
   if (!isStaff(me)) return (
     <div className="py-16 text-center"><h1 className="font-display text-3xl">Staff only</h1>
       <p className="mt-2 text-muted-foreground">This area is for ministry staff. Ask your superadmin to give your account access.</p></div>);
-  const links = [["/admin", "Dashboard"], ["/admin/projects/new", "New project"], ["/admin/commitments", "Commitments"], ["/admin/documents", "Documents"], ["/admin/bids", "Bids"], ["/admin/moderation", "Updates & reports"], ["/admin/ministries", me!.role === "superadmin" ? "Ministries" : "My ministry"],
+  const links = [["/admin", "Dashboard"], ["/admin/projects/new", "New project"], ["/admin/commitments", "Commitments"], ["/admin/documents", "Documents"], ["/admin/awards", "Awards"], ["/admin/bids", "Bids"], ["/admin/moderation", "Updates & reports"], ["/admin/ministries", me!.role === "superadmin" ? "Ministries" : "My ministry"],
     ...(me!.role === "superadmin" ? [["/admin/imports", "Tender imports"], ["/admin/users", "Users"]] as const : [])] as const;
   return (<>
     <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">

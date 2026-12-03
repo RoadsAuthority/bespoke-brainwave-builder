@@ -3,14 +3,14 @@ import { useState } from "react";
 import { paidPct, ministryName, contractorName, tenderSlug, nad } from "@/lib/data";
 import { useLedger } from "@/lib/session";
 import { PageHead, Bar, Badge, DemoTag } from "@/components/ui-bits";
-export const Route = createFileRoute("/tenders")({ head: () => ({ meta: [{ title: "Tender explorer · OpenGov Namibia" }, { name: "description", content: "Public procurement contracts linked to budget votes, with budget vs award, payments and physical progress." }, { property: "og:title", content: "Tender explorer · OpenGov Namibia" }, { property: "og:description", content: "Public procurement contracts linked to budget votes, with budget vs award, payments and physical progress." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: Tenders });
+export const Route = createFileRoute("/tenders")({ head: () => ({ meta: [{ title: "Projects · OpenGov Namibia" }, { name: "description", content: "Public projects funded from budget votes: who is building them, what was paid, and how much is built." }, { property: "og:title", content: "Projects · OpenGov Namibia" }, { property: "og:description", content: "Public projects funded from budget votes: who is building them, what was paid, and how much is built." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: Tenders });
 function Tenders() {
   const L = useLedger(), { tenders } = L;
   const regions = ["All", ...new Set(tenders.map((t) => t.region))];
   const [region, setRegion] = useState("All");
   const list = tenders.filter((t) => region === "All" || t.region === region);
   return (<>
-    <PageHead kicker="Module 3" title="Tender & procurement explorer" />
+    <PageHead kicker="Module 3" title="Projects" sub="Work paid for from the budget votes: the contractor, what was awarded and paid, and how much is built." />
     <div className="mb-6 flex flex-wrap gap-2">{regions.map((r) => <button key={r} onClick={() => setRegion(r)} className={`rounded-full border px-3 py-1 text-sm ${r === region ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}>{r}</button>)}</div>
     <div className="space-y-4">{list.map((t) => { const paid = paidPct(t); return (
       <article key={t.tender_id} className="rounded-lg border border-border bg-card p-5">
